@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DCC Blood Bank | Dhaka City College</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; margin: 0; padding: 0; color: #333; }
+    
+    .navbar { background: #ffffff; padding: 12px 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); display: flex; flex-direction: column; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 100; }
+    .brand { text-align: center; }
+    .brand h2 { margin: 0; color: #b71c1c; font-size: 19px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .brand span { font-size: 12px; color: #666; display: block; font-weight: 600; margin-top: 2px; }
+    
+    .nav-actions { display: flex; gap: 8px; justify-content: center; }
+    .nav-btn { padding: 6px 14px; border: 1px solid #ddd; border-radius: 20px; font-size: 12.5px; font-weight: 600; cursor: pointer; background: #f8f9fa; color: #444; transition: 0.2s; }
+    .nav-btn.active { background: #b71c1c; color: white; border-color: #b71c1c; }
+
+    .container { max-width: 850px; margin: 15px auto; padding: 0 15px; }
+
+    .filter-box { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+    select, input { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14.5px; flex: 1; }
+
+    .notice-ticker { background: #ffebee; border-left: 4px solid #b71c1c; padding: 8px 12px; border-radius: 6px; margin-bottom: 15px; font-size: 13.5px; color: #c62828; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    
+    .card { background: white; padding: 14px; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 5px rgba(0,0,0,0.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .blood-badge { background: #ffebee; color: #c62828; font-weight: bold; font-size: 18px; padding: 10px 14px; border-radius: 8px; border: 1px solid #ffcdd2; min-width: 40px; text-align: center; }
+    .info h4 { margin: 0 0 3px 0; font-size: 16px; color: #222; }
+    .info small { color: #555; display: block; margin-top: 2px; font-size: 13px; }
+    
+    .status { font-size: 12.5px; font-weight: bold; padding: 4px 10px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+    .status.green { background: #e8f5e9; color: #2e7d32; }
+    .status.red { background: #ffebee; color: #c62828; }
+
+    .btn-call { background: #2e7d32; color: white; text-decoration: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: bold; display: inline-block; }
+    .btn-donate { background: #1976d2; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-size: 12.5px; font-weight: bold; cursor: pointer; }
+    .btn-donate:disabled { background: #ccc; cursor: not-allowed; }
+
+    .guideline-section { margin-top: 25px; display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 85px; }
+    @media (max-width: 700px) { 
+      .guideline-section { grid-template-columns: 1fr; }
+      .brand h2 { font-size: 17px; }
+      .nav-btn { padding: 5px 12px; font-size: 12px; }
+    }
+    .guide-card { background: white; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+    .guide-card.donor-guide { border-top: 4px solid #b71c1c; }
+    .guide-card.receiver-guide { border-top: 4px solid #1976d2; }
+    .guide-card h3 { margin-top: 0; font-size: 15.5px; border-bottom: 1px solid #eee; padding-bottom: 8px; color: #222; }
+    .guide-card ol { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: #444; }
+    .guide-card li { margin-bottom: 4px; }
+    .guide-footer { margin-top: 12px; padding-top: 8px; border-top: 1px dashed #ddd; font-weight: bold; font-size: 13px; color: #b71c1c; text-align: center; }
+
+    .form-box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); display: none; margin-bottom: 85px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 13.5px; }
+    .form-group input, .form-group select { width: 100%; box-sizing: border-box; }
+    
+    .admin-login-card { max-width: 380px; margin: 15px auto; text-align: center; }
+    .admin-box { background: #fff3e0; padding: 18px; border-radius: 10px; border: 1px solid #ffe0b2; text-align: left; }
+    .btn-login { width: 100%; padding: 11px; background: #e65100; color: white; border: none; border-radius: 8px; font-size: 14.5px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+    .btn-logout { background: #616161; color: white; border: none; padding: 5px 10px; border-radius: 5px; font-size: 12px; cursor: pointer; }
+    .admin-bar { display: flex; justify-content: space-between; align-items: center; background: #e8f5e9; padding: 10px 14px; border-radius: 8px; margin-bottom: 15px; color: #2e7d32; font-weight: bold; font-size: 13.5px; }
+    .btn-submit { width: 100%; padding: 12px; background: #b71c1c; color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; }
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; padding: 15px; box-sizing: border-box; }
+    .modal-box { background: white; padding: 20px; border-radius: 12px; max-width: 380px; width: 100%; box-shadow: 0 8px 25px rgba(0,0,0,0.3); max-height: 85vh; overflow-y: auto; }
+    .modal-box h3 { margin-top: 0; color: #b71c1c; font-size: 17px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 15px; }
+    .btn-confirm { flex: 1; padding: 10px; background: #1976d2; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .btn-cancel { flex: 1; padding: 10px; background: #757575; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+
+    /* ফ্লোটিং Help বাটন (নিচে বামদিকে) */
+    .help-fab {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #25D366;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: bold;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+      cursor: pointer;
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s;
+    }
+    .help-fab:hover { transform: scale(1.05); }
+
+    .support-item {
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .support-item h4 { margin: 0 0 2px 0; font-size: 15px; color: #222; }
+    .support-item small { display: block; color: #666; font-size: 12.5px; margin-bottom: 8px; }
+    .support-btns { display: flex; gap: 8px; }
+    .btn-wa {
+      flex: 1;
+      text-align: center;
+      background: #25D366;
+      color: white;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+    .btn-sup-call {
+      flex: 1;
+      text-align: center;
+      background: #2e7d32;
+      color: white;
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <h2>🩸 DCC Blood Bank</h2>
+      <span>Initiated by CSE Department</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-btn active" onclick="switchTab('list')">ডোনার লিস্ট</button>
+      <button class="nav-btn" onclick="switchTab('add')">+ ডোনার যোগ</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div id="listSection">
+      <div class="notice-ticker">
+        <span>📢</span>
+        <marquee scrollamount="4">রক্ত দিন, জীবন বাঁচান! 🩸 রক্তদানের পর অন্তত ৩ দিন ডোনারের শারীরিক অবস্থার খোঁজ নিন এবং পুষ্টিকর খাবার নিশ্চিত করুন। সুস্থ থাকুন, মানবতার পাশে থাকুন।</marquee>
+      </div>
+
+      <div class="filter-box">
+        <select id="filterGroup" onchange="renderDonors()">
+          <option value="">সকল ব্লাড গ্রুপ</option>
+          <option value="A+">A+</option><option value="A-">A-</option>
+          <option value="B+">B+</option><option value="B-">B-</option>
+          <option value="O+">O+</option><option value="O-">O-</option>
+          <option value="AB+">AB+</option><option value="AB-">AB-</option>
+        </select>
+        <input type="text" id="filterBatch" placeholder="ব্যাচ বা এলাকা লিখুন..." onkeyup="renderDonors()">
+      </div>
+      
+      <div id="donorList"><p style="text-align:center; color:#666;">ডেটা লোড হচ্ছে...</p></div>
+
+      <div class="guideline-section">
+        <div class="guide-card donor-guide">
+          <h3>🩸 ডোনারের জন্য প্রয়োজনীয় কিছু নিয়মাবলি</h3>
+          <ol>
+            <li>নিজের রক্তের গ্রুপ নিশ্চিত রাখুন।</li>
+            <li>শেষ রক্তদানের তারিখ মনে রাখুন।</li>
+            <li>রোগীর পরিচয় ও হাসপাতালের তথ্য জেনে নিন।</li>
+            <li>রক্তদানের আগে ভালোভাবে খাবার খান ও পর্যাপ্ত পানি পান করুন।</li>
+            <li>পর্যাপ্ত ঘুম নিশ্চিত করুন।</li>
+            <li>রক্তদানের পূর্বে ধূমপান ও মদ্যপান থেকে বিরত থাকুন।</li>
+            <li>অ্যান্টিবায়োটিক সেবন করলে ব্লাড ব্যাংককে জানান।</li>
+            <li>ডেঙ্গু, জ্বর বা যেকোনো ছোঁয়াচে রোগে আক্রান্ত হলে রক্তদান করবেন না।</li>
+            <li>নিয়মিত কোনো ওষুধ সেবন করলে তা জানান।</li>
+            <li>রক্তদানের পর কিছুক্ষণ বিশ্রাম নিন।</li>
+          </ol>
+          <div class="guide-footer">❤️ নিজে সুস্থ থাকুন, স্বেচ্ছায় রক্তদান করে জীবন বাঁচান।</div>
+        </div>
+
+        <div class="guide-card receiver-guide">
+          <h3>🩸 রক্তগ্রহীতা ও রোগীর স্বজনদের জন্য প্রয়োজনীয় নিয়মাবলি</h3>
+          <ol>
+            <li>ডোনারের সাথে ঢাকা সিটি কলেজ (DCC) এর স্টুডেন্ট কথা বলবে। ডোনারকে ফোন করার সময় নিজের পরিচয় (ব্যাচ নম্বর) ও রোগীর পরিচয় দিন।</li>
+            <li>কী কারণে, কখন রক্ত প্রয়োজন এবং কোথায় তা স্পষ্টভাবে জানান।</li>
+            <li>ডোনারের সঙ্গে ভদ্র ও সম্মানজনক আচরণ করুন।</li>
+            <li>ডোনার ফোন রিসিভ না করলে বারবার বিরক্ত করবেন না।</li>
+            <li>ডোনারকে অবশ্যই যাওয়া আসার গাড়ি ভাড়া সম্মানের সাথে দরকার পড়লে জোর করে দিয়ে দিতে হবে।</li>
+            <li>১টি ওরস্যালাইন ০.৫ লিটার পানি এবং ২টি গ্লুকোজ ০.৫ লিটার পানির সাথে মিশিয়ে ডোনারকে দিবেন। ডাবের কোনো প্রয়োজন নেই।</li>
+            <li>রক্তদানের আগে ডোনারকে ভালোভাবে খাবার খাওয়ান।</li>
+            <li>ঢাকা সিটি কলেজ (DCC) এর যিনি ডোনারের সাথে কথা বলেছেন তার দায়িত্ব ৩ দিন পর্যন্ত ডোনারের সাথে কথা বলা ও খোঁজ খবর নেওয়া।</li>
+            <li>ডোনারকে রক্তদানের জন্য জোর বা চাপ দেবেন না।</li>
+            <li>ডোনারের সুবিধা-অসুবিধা বিবেচনা করুন।</li>
+            <li>রক্তের প্রয়োজন মিটে গেলে ডোনারকে জানিয়ে দিন।</li>
+            <li>ডোনারের অনুমতি ছাড়া তাঁর নম্বর অন্য কাউকে দেবেন না।</li>
+            <li>ডোনারের সহযোগিতার জন্য তাকে ধন্যবাদ দিন।</li>
+          </ol>
+          <div class="guide-footer">❤️ মনে রাখবেন, রক্তদান স্বেচ্ছাসেবামূলক কাজ। ডোনারের সময় ও সিদ্ধান্তকে সম্মান করুন।</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="addSection" class="form-box">
+      <div id="adminLoginPanel" class="admin-login-card">
+        <h3 style="margin-top:0; color:#b71c1c;">🔒 অ্যাডমিন ভেরিফিকেশন প্রয়োজন</h3>
+        <p style="font-size:13px; color:#666; margin-bottom:15px;">নতুন ডোনার যুক্ত করতে অনুগ্রহ করে অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+        <div class="admin-box">
+          <div class="form-group">
+            <label>অ্যাডমিন ইউজারনেম</label>
+            <input type="text" id="adminUser" placeholder="Username">
+          </div>
+          <div class="form-group" style="margin-bottom:5px;">
+            <label>অ্যাডমিন পাসওয়ার্ড</label>
+            <input type="password" id="adminPass" placeholder="Password" onkeyup="if(event.key==='Enter') verifyLogin()">
+          </div>
+          <button class="btn-login" id="loginBtn" onclick="verifyLogin()">লগইন ও ভেরিফাই করুন</button>
+        </div>
+      </div>
+
+      <div id="donorEntryForm" style="display: none;">
+        <div class="admin-bar">
+          <span>✅ অ্যাডমিন: <span id="loggedAdminName"></span></span>
+          <button class="btn-logout" onclick="logoutAdmin()">লগআউট</button>
+        </div>
+
+        <div class="form-group">
+          <label>শিক্ষার্থীর নাম *</label>
+          <input type="text" id="name" placeholder="পূর্ণ নাম লিখুন">
+        </div>
+        <div class="form-group">
+          <label>মোবাইল নম্বর *</label>
+          <input type="text" id="phone" placeholder="017XXXXXXXX">
+        </div>
+        <div class="form-group">
+          <label>ডিপার্টমেন্ট *</label>
+          <input type="text" id="dept" value="CSE">
+        </div>
+        <div class="form-group">
+          <label>ব্যাচ *</label>
+          <input type="text" id="batch" placeholder="যেমন: 25">
+        </div>
+        <div class="form-group">
+          <label>ব্লাড গ্রুপ *</label>
+          <select id="bloodGroup">
+            <option value="A+">A+</option><option value="A-">A-</option>
+            <option value="B+">B+</option><option value="B-">B-</option>
+            <option value="O+">O+</option><option value="O-">O-</option>
+            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>বর্তমান ঠিকানা / লোকেশন *</label>
+          <input type="text" id="address" placeholder="যেমন: মোহাম্মদপুর, ঢাকা">
+        </div>
+        <div class="form-group">
+          <label>সর্বশেষ রক্তদানের তারিখ (যদি থাকে)</label>
+          <input type="date" id="lastDonation">
+        </div>
+        <button class="btn-submit" id="saveBtn" onclick="saveDonor()">তথ্য সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ফ্লোটিং Help বাটন -->
+  <button class="help-fab" onclick="openHelpModal()">
+    <span>💬</span>
+    <span>Help</span>
+  </button>
+
+  <!-- Help ও কন্টাক্ট পপ-আপ মোডাল -->
+  <div id="helpModal" class="modal-overlay" onclick="if(event.target===this) closeHelpModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0;">💬 হেল্প ও যোগাযোগ</h3>
+        <button onclick="closeHelpModal()" style="background:none; border:none; font-size:18px; cursor:pointer; color:#666;">✕</button>
+      </div>
+      <p style="font-size:13px; color:#555; margin-top:0; margin-bottom:12px;">
+        কোনো সমস্যা বা জরুরি সহায়তার প্রয়োজন হলে নিচের যেকোনো একজনের সাথে কল বা হোয়াটসঅ্যাপে যোগাযোগ করুন:
+      </p>
+      <div id="supportList">লোড হচ্ছে...</div>
+    </div>
+  </div>
+
+  <!-- পাসওয়ার্ড পপ-আপ মোডাল -->
+  <div id="donateModal" class="modal-overlay">
+    <div class="modal-box">
+      <h3>🔒 অ্যাডমিন ভেরিফিকেশন</h3>
+      <p style="font-size:13px; color:#555; margin-bottom:12px;">রক্তদানের তারিখ আপডেট করতে অ্যাডমিন ইউজারনেম ও পাসওয়ার্ড দিন:</p>
+      <div class="form-group">
+        <input type="text" id="modalUser" placeholder="অ্যাডমিন ইউজারনেম">
+      </div>
+      <div class="form-group">
+        <input type="password" id="modalPass" placeholder="অ্যাডমিন পাসওয়ার্ড" onkeyup="if(event.key==='Enter') confirmDonationUpdate()">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeDonateModal()">বাতিল</button>
+        <button class="btn-confirm" id="confirmDonateBtn" onclick="confirmDonationUpdate()">আপডেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxPp46jo55AWN_s_5XvVUMKbswnBxk5LJohUCVTKsOlnQx77ylF6cdx6by6g0JWbGap/exec";
+
+    let allDonors = [];
+    let supportContacts = [];
+    let verifiedAdmin = { username: "", password: "", isLoggedIn: false };
+    let selectedRowForUpdate = null;
+    const COOLDOWN_DAYS = 120;
+
+    window.onload = loadData;
+
+    // 01XXXXXXXXX ফরম্যাটে নম্বর ঠিক করা
+    function ensureZeroPhone(rawPhone) {
+      if (!rawPhone) return "";
+      let digits = rawPhone.toString().replace(/\D/g, '');
+      if (digits.startsWith('880') && digits.length === 13) {
+        digits = digits.slice(2);
+      } else if (digits.length === 10 && digits.startsWith('1')) {
+        digits = '0' + digits;
+      }
+      return digits;
+    }
+
+    function formatWhatsAppNumber(rawNum) {
+      const zeroPhone = ensureZeroPhone(rawNum);
+      if (zeroPhone.startsWith('01') && zeroPhone.length === 11) {
+        return '88' + zeroPhone;
+      }
+      return zeroPhone;
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        allDonors = data.donors || [];
+        supportContacts = data.contacts || [];
+        renderDonors();
+        renderSupportContacts();
+      } catch (err) {
+        document.getElementById('donorList').innerHTML = "<p style='text-align:center;color:red;'>ডেটা লোড করতে সমস্যা হয়েছে।</p>";
+      }
+    }
+
+    function renderSupportContacts() {
+      const container = document.getElementById('supportList');
+      if (!supportContacts || supportContacts.length === 0) {
+        container.innerHTML = "<p style='text-align:center; color:#777; font-size:13px;'>এখনো কোনো হেল্প কন্টাক্ট যুক্ত করা হয়নি।</p>";
+        return;
+      }
+
+      container.innerHTML = supportContacts.map(c => {
+        const callNum = ensureZeroPhone(c.phone || c.whatsapp);
+        const waNum = formatWhatsAppNumber(c.whatsapp || c.phone);
+        return `
+          <div class="support-item">
+            <h4>${c.name}</h4>
+            <small>${c.role}${callNum ? ` • ${callNum}` : ''}</small>
+            <div class="support-btns">
+              ${callNum ? `<a href="tel:${callNum}" class="btn-sup-call">📞 কল করুন</a>` : ''}
+              ${waNum ? `<a href="https://wa.me/${waNum}" target="_blank" class="btn-wa">💬 WhatsApp</a>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openHelpModal() {
+      renderSupportContacts();
+      document.getElementById('helpModal').style.display = 'flex';
+    }
+
+    function closeHelpModal() {
+      document.getElementById('helpModal').style.display = 'none';
+    }
+
+    async function postToAPI(payload) {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      return await response.json();
+    }
+
+    async function verifyLogin() {
+      const uUser = document.getElementById('adminUser').value.trim();
+      const uPass = document.getElementById('adminPass').value.trim();
+      if (!uUser || !uPass) return alert("দয়া করে ইউজারনেম এবং পাসওয়ার্ড দিন।");
+
+      const btn = document.getElementById('loginBtn');
+      btn.innerText = "যাচাই হচ্ছে...";
+      btn.disabled = true;
+
+      const res = await postToAPI({ action: "verifyAdmin", username: uUser, password: uPass });
+      btn.innerText = "লগইন ও ভেরিফাই করুন";
+      btn.disabled = false;
+
+      if (res.valid) {
+        verifiedAdmin = { username: uUser, password: uPass, isLoggedIn: true };
+        document.getElementById('loggedAdminName').innerText = uUser;
+        document.getElementById('adminLoginPanel').style.display = 'none';
+        document.getElementById('donorEntryForm').style.display = 'block';
+      } else {
+        alert("❌ ভুল ইউজারনেম অথবা পাসওয়ার্ড!");
+      }
+    }
+
+    function logoutAdmin() {
+      verifiedAdmin = { username: "", password: "", isLoggedIn: false };
+      document.getElementById('adminUser').value = "";
+      document.getElementById('adminPass').value = "";
+      document.getElementById('adminLoginPanel').style.display = 'block';
+      document.getElementById('donorEntryForm').style.display = 'none';
+    }
+
+    function calculateStatus(lastDateStr) {
+      if (!lastDateStr) return { eligible: true, text: "রক্ত দিতে প্রস্তুত (Eligible)", daysLeft: 0 };
+      const diffDays = Math.floor((new Date() - new Date(lastDateStr)) / (1000 * 60 * 60 * 24));
+      if (diffDays >= COOLDOWN_DAYS) return { eligible: true, text: "রক্ত দিতে প্রস্তুত (Eligible)", daysLeft: 0 };
+      const left = COOLDOWN_DAYS - diffDays;
+      return { eligible: false, text: `অপেক্ষা করুন: আর ${left} দিন পর দিতে পারবেন`, daysLeft: left };
+    }
+
+    function renderDonors() {
+      const group = document.getElementById('filterGroup').value;
+      const searchText = document.getElementById('filterBatch').value.trim().toLowerCase();
+      const container = document.getElementById('donorList');
+      
+      const filtered = allDonors.filter(d => {
+        const matchGroup = group === "" || d.bloodGroup === group;
+        const matchSearch = searchText === "" || d.batch.toLowerCase().includes(searchText) || d.address.toLowerCase().includes(searchText) || d.name.toLowerCase().includes(searchText);
+        return matchGroup && matchSearch;
+      });
+
+      filtered.sort((a, b) => {
+        const stA = calculateStatus(a.lastDonation);
+        const stB = calculateStatus(b.lastDonation);
+        if (stA.eligible && !stB.eligible) return -1;
+        if (!stA.eligible && stB.eligible) return 1;
+        if (!stA.eligible && !stB.eligible) return stA.daysLeft - stB.daysLeft;
+        return 0;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = "<p style='text-align:center;color:#777;'>কোনো ডোনার পাওয়া যায়নি।</p>";
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const st = calculateStatus(d.lastDonation);
+        const validPhone = ensureZeroPhone(d.phone);
+        return `
+          <div class="card">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div class="blood-badge">${d.bloodGroup}</div>
+              <div class="info">
+                <h4>${d.name}</h4>
+                <small>${d.department} • ব্যাচ: ${d.batch} | 📞 ${validPhone}</small>
+                <small>📍 ঠিকানা: <b>${d.address || 'উল্লেখ নেই'}</b></small>
+                <span class="status ${st.eligible ? 'green' : 'red'}">${st.eligible ? '🟢' : '🔴'} ${st.text}</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <a href="tel:${validPhone}" class="btn-call">কল করুন</a>
+              <button class="btn-donate" onclick="openDonateModal(${d.rowIndex})" ${!st.eligible ? 'disabled' : ''}>আজ রক্ত দিয়েছেন</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function saveDonor() {
+      if (!verifiedAdmin.isLoggedIn) return alert("আবার লগইন করুন।");
+      const rawPhone = document.getElementById('phone').value.trim();
+      const formattedPhone = ensureZeroPhone(rawPhone);
+
+      const donor = {
+        name: document.getElementById('name').value.trim(),
+        phone: formattedPhone,
+        department: document.getElementById('dept').value.trim(),
+        batch: document.getElementById('batch').value.trim(),
+        bloodGroup: document.getElementById('bloodGroup').value,
+        address: document.getElementById('address').value.trim(),
+        lastDonation: document.getElementById('lastDonation').value
+      };
+      if (!donor.name || !donor.phone || !donor.batch || !donor.address) return alert("সবগুলো ঘর পূরণ করুন।");
+
+      const btn = document.getElementById('saveBtn');
+      btn.innerText = "সেভ হচ্ছে...";
+      btn.disabled = true;
+
+      const res = await postToAPI({ action: "addDonor", donor, username: verifiedAdmin.username, password: verifiedAdmin.password });
+      alert(res.message);
+      if (res.success) {
+        document.getElementById('name').value = "";
+        document.getElementById('phone').value = "";
+        document.getElementById('address').value = "";
+        document.getElementById('lastDonation').value = "";
+        switchTab('list');
+        loadData();
+      }
+      btn.innerText = "তথ্য সেভ করুন";
+      btn.disabled = false;
+    }
+
+    function openDonateModal(rowIndex) {
+      selectedRowForUpdate = rowIndex;
+      document.getElementById('modalUser').value = "";
+      document.getElementById('modalPass').value = "";
+      document.getElementById('donateModal').style.display = 'flex';
+    }
+
+    function closeDonateModal() {
+      selectedRowForUpdate = null;
+      document.getElementById('donateModal').style.display = 'none';
+    }
+
+    async function confirmDonationUpdate() {
+      const uUser = document.getElementById('modalUser').value.trim();
+      const uPass = document.getElementById('modalPass').value.trim();
+      if (!uUser || !uPass) return alert("ইউজারনেম এবং পাসওয়ার্ড দিন।");
+
+      const btn = document.getElementById('confirmDonateBtn');
+      btn.innerText = "যাচাই হচ্ছে...";
+      btn.disabled = true;
+
+      const res = await postToAPI({ action: "markDonatedToday", rowIndex: selectedRowForUpdate, username: uUser, password: uPass });
+      btn.innerText = "আপডেট করুন";
+      btn.disabled = false;
+      alert(res.message);
+      if (res.success) {
+        closeDonateModal();
+        loadData();
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      if (tab === 'list') {
+        document.getElementById('listSection').style.display = 'block';
+        document.getElementById('addSection').style.display = 'none';
+        document.querySelectorAll('.nav-btn')[0].classList.add('active');
+      } else {
+        document.getElementById('listSection').style.display = 'none';
+        document.getElementById('addSection').style.display = 'block';
+        document.querySelectorAll('.nav-btn')[1].classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
